@@ -44,10 +44,12 @@ sdk_audit() {
 # notices are committed (SCRUM-1059): THIRD-PARTY-NOTICES.md at the repository
 # root and in sdk/typescript, which ships in the package ("files"). Both are
 # regenerated from the SDK runtime tree; a diff means a dependency changed
-# without its notice. Needs the node_modules that the SDK step installs.
+# without its notice. Needs the node_modules that the SDK step installs. The
+# generator's own unit test runs first.
 notices() {
   (
-    cd sdk/typescript &&
+    node --test ci/third-party-notices.test.mjs &&
+      cd sdk/typescript &&
       node ../../ci/third-party-notices.mjs --out THIRD-PARTY-NOTICES.md &&
       node ../../ci/third-party-notices.mjs --out ../../THIRD-PARTY-NOTICES.md &&
       { git diff --exit-code -- THIRD-PARTY-NOTICES.md ../../THIRD-PARTY-NOTICES.md ||
