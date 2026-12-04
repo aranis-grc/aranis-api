@@ -33,9 +33,17 @@ sdk() {
   )
 }
 
+# The dependency gate (SCRUM-1056) runs on the SDK lockfile: @aranis-ai/api is
+# the one package this repository ships. The root package.json is private and
+# holds tooling only (changesets, redocly), none of it in a runtime tree.
+sdk_audit() {
+  (cd sdk/typescript && node ../../ci/audit-gate.mjs)
+}
+
 step "OpenAPI lint"                               npx redocly lint openapi.yaml
 step "Postman collection covers every operation"  node scripts/check-postman-coverage.mjs
 step "TypeScript SDK"                             sdk
+step "Dependency audit (SDK runtime, high)"      sdk_audit
 step "Secrets (Gitleaks)"                         gitleaks detect --no-banner --redact --source .
 
 echo
