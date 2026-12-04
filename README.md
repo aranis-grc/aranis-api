@@ -165,3 +165,6 @@ go to [suporte@aranis.ai](mailto:suporte@aranis.ai).
 
 The specification, SDK and examples are MIT licensed — see [LICENSE](./LICENSE). Use of
 the Aranis API itself is governed by your agreement with Aranis.
+
+Third-party components distributed with the SDK, and their licenses, are listed in
+[THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).

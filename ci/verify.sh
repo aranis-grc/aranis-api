@@ -40,10 +40,26 @@ sdk_audit() {
   (cd sdk/typescript && node ../../ci/audit-gate.mjs)
 }
 
+# The SDK is distributed as source and as an npm package, so its third-party
+# notices are committed (SCRUM-1059): THIRD-PARTY-NOTICES.md at the repository
+# root and in sdk/typescript, which ships in the package ("files"). Both are
+# regenerated from the SDK runtime tree; a diff means a dependency changed
+# without its notice. Needs the node_modules that the SDK step installs.
+notices() {
+  (
+    cd sdk/typescript &&
+      node ../../ci/third-party-notices.mjs --out THIRD-PARTY-NOTICES.md &&
+      node ../../ci/third-party-notices.mjs --out ../../THIRD-PARTY-NOTICES.md &&
+      { git diff --exit-code -- THIRD-PARTY-NOTICES.md ../../THIRD-PARTY-NOTICES.md ||
+        { echo "THIRD-PARTY-NOTICES.md is stale: in sdk/typescript run node ../../ci/third-party-notices.mjs --out THIRD-PARTY-NOTICES.md and again with --out ../../THIRD-PARTY-NOTICES.md, then commit"; exit 1; }; }
+  )
+}
+
 step "OpenAPI lint"                               npx redocly lint openapi.yaml
 step "Postman collection covers every operation"  node scripts/check-postman-coverage.mjs
 step "TypeScript SDK"                             sdk
 step "Dependency audit (SDK runtime, high)"      sdk_audit
+step "Third-party notices are current"            notices
 step "Secrets (Gitleaks)"                         gitleaks detect --no-banner --redact --source .
 
 echo
