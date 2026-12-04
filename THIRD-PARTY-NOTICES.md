@@ -1,7 +1,9 @@
-# Avisos de terceiros
+# Third-party software notices - @aranis-ai/api@1.0.0
 
-Componentes de terceiros distribuídos com @aranis-ai/api: a árvore de produção (dependências de runtime), lida do package-lock.json. Para cada pacote: nome, versão, licença (SPDX) e o texto integral dos arquivos de licença que o pacote traz.
+This software (@aranis-ai/api@1.0.0) includes the open source packages listed below.
+Each entry gives the package name and version, the license the package
+declares in its package.json, and the full text of the license, notice and
+copying files the package ships. Generated at build time from the lockfile
+(production dependencies only) by ci/third-party-notices.mjs.
 
-Arquivo gerado por `ci/third-party-notices.mjs`. Não edite à mão.
-
-Nenhuma dependência de runtime: nada de terceiros é distribuído com este pacote.
+Packages: 0
