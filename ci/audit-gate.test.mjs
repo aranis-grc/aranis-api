@@ -7,6 +7,7 @@ import { advisoriesFrom, judge, validateExceptions } from './audit-gate.mjs'
 
 const TODAY = '2026-12-07'
 const report = {
+  metadata: { vulnerabilities: {} },
   vulnerabilities: {
     zod: { via: [{ source: 1, severity: 'high', url: 'https://github.com/advisories/GHSA-aaaa', title: 'zod issue' }] },
     inngest: { via: ['zod'] },
@@ -88,3 +89,10 @@ test('the exceptions file must be an array', () => {
   assert.equal(validateExceptions({}, TODAY).problems.length, 1)
 })
 
+
+test('a report npm audit could not produce fails instead of passing', () => {
+  assert.throws(() => advisoriesFrom({ error: { code: 'ENOLOCK', summary: 'This command requires an existing lockfile.' } }), /ENOLOCK/)
+  assert.throws(() => advisoriesFrom({}), /no vulnerabilities/)
+  assert.throws(() => advisoriesFrom({ vulnerabilities: {} }), /no vulnerabilities/)
+  assert.deepEqual(advisoriesFrom({ vulnerabilities: {}, metadata: {} }), [])
+})

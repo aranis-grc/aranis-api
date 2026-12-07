@@ -38,6 +38,13 @@ export const MAX_EXCEPTION_DAYS = 90
 const FIELDS = ['advisory', 'package', 'reason', 'approved_by', 'expires', 'ticket']
 
 export function advisoriesFrom(report) {
+  // npm audit prints {"error": ...} and exits non-zero when it cannot audit (no
+  // lockfile, registry or network failure). That is not a clean report: a gate
+  // that cannot look fails.
+  if (report?.error || typeof report?.vulnerabilities !== 'object' || report.vulnerabilities === null || !report.metadata) {
+    const why = report?.error ? `${report.error.code ?? 'error'}: ${report.error.summary ?? JSON.stringify(report.error)}` : 'no vulnerabilities/metadata in the report'
+    throw new Error(`npm audit did not produce an audit report (${why})`)
+  }
   const found = new Map()
   for (const [pkg, vuln] of Object.entries(report.vulnerabilities ?? {})) {
     for (const via of vuln.via ?? []) {
@@ -115,7 +122,14 @@ function main() {
   const today = new Date().toISOString().slice(0, 10)
   const file = JSON.parse(readFileSync(new URL('./audit-exceptions.json', import.meta.url), 'utf8'))
   const { valid, problems } = validateExceptions(file, today)
-  const { blocking, excused, stale } = judge(advisoriesFrom(JSON.parse(raw)), valid, today)
+  let advisories
+  try {
+    advisories = advisoriesFrom(JSON.parse(raw))
+  } catch (err) {
+    console.log(`BLOCKING: ${err.message}`)
+    process.exit(1)
+  }
+  const { blocking, excused, stale } = judge(advisories, valid, today)
 
   for (const a of excused) {
     const e = a.exception
