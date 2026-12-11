@@ -1700,8 +1700,8 @@ export interface components {
             };
         };
         /**
-         * @description The credential is valid but not entitled. Either the workspace is not on
-         *     Enterprise (`plan_upgrade_required`) or the key lacks the scope this endpoint
+         * @description The credential is valid but not entitled. Either the workspace's plan does not
+         *     include API access (`plan_upgrade_required`) or the key lacks the scope this endpoint
          *     requires (`insufficient_scope`).
          */
         Forbidden: {

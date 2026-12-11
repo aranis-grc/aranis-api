@@ -5,7 +5,7 @@ info:
   version: "1.0.0"
   summary: Third-party risk, cyber risk and privacy data from your Aranis workspace.
   description: |
-    The Aranis API gives an Enterprise workspace programmatic read access to its
+    The Aranis API gives a workspace on a plan with API access programmatic read access to its
     suppliers, assessments, risks, action plans and audit trail, plus a small set of
     writes for keeping an external inventory in sync.
 
@@ -31,9 +31,10 @@ info:
 
     ## Availability
 
-    The API is part of the Enterprise plan. A valid key on a workspace that is not on
-    Enterprise receives `403 plan_upgrade_required` rather than `401`: the credential is
-    fine, the entitlement is not.
+    The API is included in the Profissional and Enterprise plans. A valid key on a
+    workspace whose plan does not include API access receives
+    `403 plan_upgrade_required` rather than `401`: the credential is fine, the
+    entitlement is not.
 
     ## Personal data
 
@@ -1443,8 +1444,8 @@ components:
               request_id: req_01J8Z9K2M4N6P8Q0R2S4T6V8
     Forbidden:
       description: |
-        The credential is valid but not entitled. Either the workspace is not on
-        Enterprise (`plan_upgrade_required`) or the key lacks the scope this endpoint
+        The credential is valid but not entitled. Either the workspace's plan does not
+        include API access (`plan_upgrade_required`) or the key lacks the scope this endpoint
         requires (`insufficient_scope`).
       content:
         application/json:
@@ -1454,7 +1455,7 @@ components:
               value:
                 error:
                   code: plan_upgrade_required
-                  message: The Aranis API is available on the Enterprise plan. Contact sales to enable it.
+                  message: Your current plan does not include API access. Upgrade your plan to enable it.
                   request_id: req_01J8Z9K2M4N6P8Q0R2S4T6V8
             insufficientScope:
               value:
